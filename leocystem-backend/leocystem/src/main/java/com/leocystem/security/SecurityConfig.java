@@ -38,6 +38,12 @@ public class SecurityConfig {
                 // === Student Endpoints (accessible by both STUDENT and ADMIN) ===
                 .requestMatchers("/api/student/**").hasAnyRole("STUDENT", "ADMIN")
 
+                // === Notes Endpoints (authenticated users) ===
+                .requestMatchers("/api/notes/**").authenticated()
+
+                // === AI Learning Endpoints (authenticated users) ===
+                .requestMatchers("/api/ai/**").authenticated()
+
                 // === Admin Endpoints ===
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 

@@ -38,15 +38,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         System.out.println("JWT FILTER EXECUTED");
 
         String authHeader = request.getHeader("Authorization");
+        String token = null;
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            token = authHeader.substring(7);
+        } else {
+            // Support token from query parameter for SSE streaming (EventSource cannot send headers)
+            token = request.getParameter("token");
+        }
+
+        if (token == null) {
             filterChain.doFilter(request, response);
             return;
         }
 
         try {
-
-            String token = authHeader.substring(7);
             String email = jwtUtil.extractEmail(token);
 
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {

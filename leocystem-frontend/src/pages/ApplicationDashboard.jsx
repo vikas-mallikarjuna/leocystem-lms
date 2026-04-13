@@ -165,22 +165,42 @@ const ApplicationDashboard = () => {
           <span style={{ color: "rgba(255,255,255,0.5)", fontSize: "13px", marginLeft: "8px" }}>Learn. Grow. Succeed.</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <span style={{ color: "rgba(255,255,255,0.85)", fontSize: "14px" }}>👤 {studentName}</span>
-          <button
-            onClick={handleLogout}
-            style={{
-              padding: "7px 16px",
-              background: "rgba(255,255,255,0.1)",
-              color: "white",
-              border: "1px solid rgba(255,255,255,0.25)",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontSize: "13px",
-              fontWeight: "500",
-            }}
-          >
-            Logout
-          </button>
+          {localStorage.getItem("token") ? (
+            <>
+              <span style={{ color: "rgba(255,255,255,0.85)", fontSize: "14px" }}>👤 {studentName}</span>
+              <button
+                onClick={handleLogout}
+                style={{
+                  padding: "7px 16px",
+                  background: "rgba(255,255,255,0.1)",
+                  color: "white",
+                  border: "1px solid rgba(255,255,255,0.25)",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                  fontWeight: "500",
+                }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => navigate("/login")}
+              style={{
+                padding: "7px 16px",
+                background: "rgba(255,255,255,0.1)",
+                color: "white",
+                border: "1px solid rgba(255,255,255,0.25)",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontSize: "13px",
+                fontWeight: "500",
+              }}
+            >
+              Login
+            </button>
+          )}
         </div>
       </header>
 

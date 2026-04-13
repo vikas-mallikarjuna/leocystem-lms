@@ -11,6 +11,7 @@ import ProtectedRoute from "./utils/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import StudentCoursePage from "./pages/StudentCoursePage";
 import AdminLessonManager from "./pages/AdminLessonManager";
+import AiLearningPage from "./pages/AiLearningPage";
 
 function App() {
   return (
@@ -26,8 +27,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route path="/course/:id" element={<CourseDetails />} /> 
+        <Route path="/course/:id" element={<CourseDetails />} />
         <Route path="/student/course/:id" element={<StudentCoursePage />} />
+        <Route path="/ai-learning" element={<AiLearningPage />} />
         <Route path="/admin/lessons" element={<AdminLessonManager />} />
 
         <Route

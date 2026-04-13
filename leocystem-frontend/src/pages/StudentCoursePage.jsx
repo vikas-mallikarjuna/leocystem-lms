@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
 import api from "../api/axiosConfig";
 
 function StudentCoursePage() {
@@ -12,6 +13,9 @@ function StudentCoursePage() {
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [error, setError] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [topic, setTopic] = useState("");
+  const [notes, setNotes] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // YouTube embed helper
   const getEmbedUrl = (url) => {
@@ -105,6 +109,28 @@ function StudentCoursePage() {
   const handleNext = () => {
     const idx = lessons.findIndex((l) => l.id === selectedLesson?.id);
     if (idx < lessons.length - 1) setSelectedLesson(lessons[idx + 1]);
+  };
+
+  const handleGenerateNotes = () => {
+    if (!topic.trim()) return;
+    setLoading(true);
+    setNotes("");
+
+    const token = localStorage.getItem("token");
+    const eventSource = new EventSource(`/api/notes/generate/stream?topic=${encodeURIComponent(topic)}&token=${encodeURIComponent(token || "")}`);
+
+    eventSource.onmessage = (event) => {
+      setNotes((prev) => prev + event.data);
+    };
+
+    eventSource.onerror = () => {
+      eventSource.close();
+      setLoading(false);
+    };
+
+    eventSource.onopen = () => {
+      setLoading(false);
+    };
   };
 
   const currentIndex = lessons.findIndex((l) => l.id === selectedLesson?.id);
@@ -354,6 +380,63 @@ function StudentCoursePage() {
             </span>
           </div>
           )}
+
+          {/* Learn with AI Button */}
+          <button
+            onClick={() => navigate("/ai-learning")}
+            style={{
+              padding: "8px 16px",
+              background: "linear-gradient(135deg, #8b5cf6, #a855f7)",
+              color: "white",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: "600",
+              fontSize: "13px",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              boxShadow: "0 4px 12px rgba(139, 92, 246, 0.3)",
+            }}
+          >
+            Learn with AI
+          </button>
+
+          {/* Generate Notes */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <input
+              type="text"
+              placeholder="Enter topic..."
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleGenerateNotes()}
+              style={{
+                padding: "7px 12px",
+                border: "1px solid #e2e8f0",
+                borderRadius: "8px",
+                fontSize: "13px",
+                outline: "none",
+                width: "160px",
+              }}
+            />
+            <button
+              onClick={handleGenerateNotes}
+              disabled={loading}
+              style={{
+                padding: "7px 14px",
+                background: loading ? "#94a3b8" : "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                color: "white",
+                border: "none",
+                borderRadius: "8px",
+                cursor: loading ? "not-allowed" : "pointer",
+                fontWeight: "600",
+                fontSize: "13px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {loading ? "Generating..." : "Generate Notes"}
+            </button>
+          </div>
         </div>
 
         {/* Lesson content */}
@@ -446,6 +529,24 @@ function StudentCoursePage() {
                   <p style={{ color: "#475569", fontSize: "15px", lineHeight: "1.7" }}>
                     {selectedLesson.content}
                   </p>
+                )}
+
+                {/* Generated Notes */}
+                {notes && (
+                  <div style={{
+                    marginTop: "24px",
+                    padding: "20px",
+                    background: "#f0fdf4",
+                    border: "1px solid #bbf7d0",
+                    borderRadius: "12px",
+                  }}
+                  className="notes-box"
+                  >
+                    <h3 style={{ color: "#15803d", fontSize: "15px", fontWeight: "700", marginBottom: "10px" }}>
+                      Generated Notes
+                    </h3>
+                    <ReactMarkdown>{notes}</ReactMarkdown>
+                  </div>
                 )}
 
                 {/* Navigation buttons */}
@@ -541,6 +642,26 @@ function StudentCoursePage() {
           aside.open { transform: translateX(0) !important; }
 
           main { width: 100% !important; }
+        }
+        .notes-box {
+          line-height: 1.6;
+        }
+        .notes-box h1 {
+          font-size: 18px;
+          margin-top: 12px;
+          margin-bottom: 8px;
+        }
+        .notes-box h2 {
+          font-size: 16px;
+          margin-top: 10px;
+          margin-bottom: 6px;
+        }
+        .notes-box ul {
+          padding-left: 20px;
+          margin: 4px 0;
+        }
+        .notes-box p {
+          margin: 4px 0;
         }
       `}</style>
     </div>
